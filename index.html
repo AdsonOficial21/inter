@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Inter</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  :root {
+    --bg:#111; --card:#222; --input:#1E1E1E; --border:#2E2E2E;
+    --orange:#FF6A00; --orange-dim:#8B3800; --orange-pill:#5C2400;
+    --text:#FFF; --muted:#888; --ph:#555;
+  }
+  html,body { width:100%;height:100%;background:#000;display:flex;justify-content:center;font-family:'Sora',sans-serif;overflow:hidden; }
+
+  /* ===== PHONE WRAPPER ===== */
+  .phone {
+    width:100%;max-width:430px;height:100vh;
+    background:var(--bg);display:flex;flex-direction:column;
+    position:relative;overflow:hidden;
+  }
+
+  /* ===== STATUS BAR ===== */
+  .sb {
+    display:flex;justify-content:space-between;align-items:center;
+    padding:13px 18px 6px;flex-shrink:0;
+  }
+  .sb-time { font-size:15px;font-weight:600;color:#fff; }
+  .sb-icons { display:flex;align-items:center;gap:4px; }
+
+  /* ===== SCREENS ===== */
+  .screen { position:absolute;inset:0;display:flex;flex-direction:column;transition:opacity .35s,transform .35s; }
+  .screen.hide { opacity:0;pointer-events:none;transform:translateX(40px); }
+  .screen.show { opacity:1;pointer-events:all;transform:translateX(0); }
+
+  /* =========================================
+     LOGIN SCREEN
+  ========================================= */
+  #login { background:var(--bg); justify-content:center; }
+  .login-top-actions {
+    display:flex;justify-content:flex-end;gap:12px;
+    padding:18px 20px 0;flex-shrink:0;
+    position:absolute;top:0;right:0;
+  }
+  .login-content-wrap { margin-top:-80px; }
+  .circle-btn {
+    width:40px;height:40px;border-radius:50%;background:none;
+    border:1.5px solid #3A3A3A;display:flex;align-items:center;justify-content:center;
+    cursor:pointer;transition:background .2s;
+  }
+  .circle-btn:active { background:#2A2A2A; }
+  .circle-btn svg { width:20px;height:20px;stroke:#AAA;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round; }
+
+  .logo-area {
+    display:flex;align-items:center;justify-content:center;padding:20px 0 32px;
+  }
+
+  .form-area { padding:0 22px 0;display:flex;flex-direction:column;gap:13px;flex-shrink:0; }
+
+  .user-card {
+    background:var(--card);border-radius:14px;padding:14px 16px;
+    display:flex;align-items:center;gap:12px;
+    animation:fadeUp .4s ease .08s both;
+  }
+  .u-avatar {
+    width:46px;height:46px;border-radius:50%;background:#3A3A3A;
+    display:flex;align-items:center;justify-content:center;
+    font-size:15px;font-weight:700;color:#fff;flex-shrink:0;letter-spacing:.5px;
+  }
+  .u-info { flex:1; }
+  .u-name { font-size:15px;font-weight:700;color:#fff;margin-bottom:3px; }
+  .u-cpf  { font-size:13px;color:var(--muted); }
+  .trocar-btn {
+    background:none;border:1.5px solid var(--orange);border-radius:20px;
+    padding:7px 16px;font-size:13px;font-weight:600;color:var(--orange);
+    cursor:pointer;font-family:'Sora',sans-serif;transition:background .2s;flex-shrink:0;
+  }
+  .trocar-btn:active { background:rgba(255,106,0,.1); }
+
+  .inp-wrap { position:relative;animation:fadeUp .4s ease .18s both; }
+  .senha-inp {
+    width:100%;background:var(--input);border:1.5px solid var(--border);
+    border-radius:12px;padding:18px 48px 18px 18px;font-size:16px;
+    color:#fff;font-family:'Sora',sans-serif;outline:none;
+    transition:border-color .2s;-webkit-appearance:none;
+  }
+  .senha-inp::placeholder { color:var(--ph); }
+  .senha-inp:focus { border-color:#555; }
+  .eye-btn {
+    position:absolute;right:14px;top:50%;transform:translateY(-50%);
+    background:none;border:none;cursor:pointer;padding:4px;
+  }
+  .eye-btn svg { width:22px;height:22px;stroke:var(--muted);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round; }
+
+  .entrar-btn {
+    width:100%;background:#2D2D2D;border:none;border-radius:50px;padding:18px;
+    font-size:16px;font-weight:600;color:var(--muted);font-family:'Sora',sans-serif;
+    cursor:pointer;transition:background .3s,color .3s,box-shadow .3s;
+    animation:fadeUp .4s ease .26s both;
+  }
+  .entrar-btn.on { background:var(--orange);color:#fff;box-shadow:0 6px 24px rgba(255,106,0,.35); }
+  .entrar-btn:active { transform:scale(.98); }
+
+  .esqueci-btn {
+    width:100%;background:var(--orange-dim);border:none;border-radius:50px;padding:18px;
+    font-size:16px;font-weight:600;color:var(--orange);font-family:'Sora',sans-serif;
+    cursor:pointer;animation:fadeUp .4s ease .34s both;transition:background .2s;
+  }
+  .esqueci-btn:active { background:#6A2800; }
+
+  /* =========================================
+     HOME SCREEN
+  ========================================= */
+  #home { background:var(--bg);overflow:hidden; }
+
+  /* Home top bar */
+  .h-topbar {
+    display:flex;align-items:center;gap:10px;
+    padding:20px 16px 6px;flex-shrink:0;
+  }
+  .h-avatar {
+    width:40px;height:40px;border-radius:50%;background:#2A2A2A;
+    border:1.5px solid #3A3A3A;display:flex;align-items:center;justify-content:center;
+    cursor:pointer;flex-shrink:0;
+  }
+  .h-avatar svg { width:20px;height:20px;stroke:#AAA;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round; }
+  .h-topbar-spacer { flex:1; }
+  .h-topbar-icons { display:flex;align-items:center;gap:8px; }
+  .h-icon-btn {
+    width:36px;height:36px;border-radius:50%;background:none;
+    border:1.5px solid #3A3A3A;display:flex;align-items:center;justify-content:center;
+    cursor:pointer;transition:background .2s;
+  }
+  .h-icon-btn:active { background:#2A2A2A; }
+  .h-icon-btn svg { width:18px;height:18px;stroke:#AAA;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round; }
+  /* flag circles */
+  .flag-br {
+    width:36px;height:36px;border-radius:50%;overflow:hidden;
+    border:1.5px solid #3A3A3A;display:flex;align-items:center;justify-content:center;
+    font-size:20px;cursor:pointer;background:#222;
+  }
+  .flag-us {
+    width:36px;height:36px;border-radius:50%;overflow:hidden;
+    border:1.5px solid #3A3A3A;display:flex;align-items:center;justify-content:center;
+    font-size:18px;cursor:pointer;background:#222;
+  }
+
+  /* Search bar */
+  .search-bar {
+    margin:10px 16px 0;background:transparent;border:1.5px solid #3A3A3A;
+    border-radius:50px;display:flex;align-items:center;gap:10px;
+    padding:13px 18px;cursor:pointer;flex-shrink:0;
+  }
+  .search-bar svg { width:18px;height:18px;stroke:#bbb;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0; }
+  .search-bar span { font-size:15px;color:#bbb;font-weight:400; }
+
+  /* Tip banner */
+  .tip-banner {
+    margin:8px 16px 0;background:#1E1E1E;border-radius:14px;
+    padding:16px 14px;display:flex;align-items:flex-start;gap:12px;
+    flex-shrink:0;position:relative;
+  }
+  .tip-icon { font-size:30px;flex-shrink:0;margin-top:0; }
+  .tip-text { flex:1; }
+  .tip-text p { font-size:14px;color:#fff;font-weight:400;line-height:1.45; }
+  .tip-text strong { font-weight:700; }
+  .tip-text a { color:var(--orange);font-size:14px;font-weight:600;cursor:pointer;text-decoration:underline; }
+  .tip-close {
+    position:absolute;right:12px;top:12px;background:none;border:none;
+    color:#888;font-size:20px;cursor:pointer;line-height:1;
+  }
+
+  /* Scroll area */
+  .h-scroll { flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch; }
+  .h-scroll::-webkit-scrollbar { display:none; }
+
+  /* Saldo */
+  .saldo-area { padding:14px 16px 0; }
+  .saldo-label { font-size:15px;color:var(--muted);font-weight:400;margin-bottom:4px; }
+  .saldo-row { display:flex;align-items:center;justify-content:space-between; }
+  .saldo-value { font-size:36px;font-weight:700;color:#fff;letter-spacing:-.5px; }
+  .saldo-arrow {
+    width:36px;height:36px;border-radius:50%;background:#2A2A2A;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;
+  }
+  .saldo-arrow svg { width:18px;height:18px;stroke:#AAA;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round; }
+
+  /* Quick pills */
+  .pills { display:flex;gap:10px;padding:14px 16px 0;flex-wrap:wrap; }
+  .pill {
+    background:var(--orange-pill);border-radius:50px;padding:10px 18px;
+    display:flex;align-items:center;gap:8px;cursor:pointer;
+    transition:background .2s;border:none;font-family:'Sora',sans-serif;
+  }
+  .pill:active { background:#4a1c00; }
+  .pill svg { width:16px;height:16px;stroke:var(--orange);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round; }
+  .pill span { font-size:14px;font-weight:600;color:var(--orange); }
+
+  /* Service cards carousel */
+  .srv-label { font-size:13px;color:var(--muted);padding:18px 16px 10px;font-weight:500; }
+  .srv-carousel { display:flex;gap:10px;padding:0 16px;overflow-x:auto;-webkit-overflow-scrolling:touch; }
+  .srv-carousel::-webkit-scrollbar { display:none; }
+  .srv-card {
+    flex-shrink:0;width:130px;background:#222;border-radius:18px;
+    padding:18px 16px;cursor:pointer;transition:background .2s;
+    display:flex;flex-direction:column;gap:22px;
+  }
+  .srv-card:active { background:#2A2A2A; }
+  .srv-card svg { width:24px;height:24px;stroke:#ccc;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round; }
+  .srv-card span { font-size:12px;font-weight:600;color:#ccc;line-height:1.3; }
+
+  /* Feed / post card */
+  .feed-card {
+    margin:14px 16px 16px;background:#222;border-radius:18px;padding:14px;
+    cursor:pointer;
+  }
+  .feed-header { display:flex;align-items:center;gap:10px;margin-bottom:12px; }
+  .feed-logo {
+    width:40px;height:40px;border-radius:50%;background:var(--orange);
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .feed-logo svg { width:20px;height:20px; }
+  .feed-info { flex:1; }
+  .feed-name { font-size:14px;font-weight:700;color:#fff;display:flex;align-items:center;gap:5px; }
+  .feed-name .check { color:var(--orange);font-size:13px; }
+  .feed-handle { font-size:12px;color:var(--muted); }
+  .feed-time { font-size:12px;color:var(--muted);flex-shrink:0; }
+  .feed-text { font-size:13px;color:#ccc;line-height:1.55;margin-bottom:14px; }
+  .feed-actions { display:flex;gap:18px;align-items:center; }
+  .feed-act { display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);cursor:pointer; }
+  .feed-act svg { width:16px;height:16px;stroke:var(--muted);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round; }
+  /* dots indicator */
+  .feed-dots { display:flex;justify-content:center;gap:5px;margin-top:12px; }
+  .dot { width:22px;height:4px;border-radius:2px;background:var(--orange); }
+  .dot.off { width:8px;background:#444; }
+
+  /* Bottom nav */
+  .bnav {
+    flex-shrink:0;background:#111;border-top:1px solid #222;
+    display:flex;justify-content:space-around;padding:8px 0 8px;
+  }
+  .bni {
+    display:flex;flex-direction:column;align-items:center;gap:4px;
+    background:none;border:none;cursor:pointer;padding:2px 8px;font-family:'Sora',sans-serif;
+    min-width:56px;justify-content:center;
+  }
+  .bni svg { width:24px;height:24px;stroke:#666;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round; }
+  .bni span { font-size:11px;color:#666;font-weight:500; }
+  .bni.act { position:relative;padding-top:10px; }
+  .bni.act svg { stroke:var(--orange);fill:var(--orange); }
+  .bni.act span { color:var(--orange); }
+  .bni-underline { width:100%;height:3px;background:var(--orange);border-radius:2px;margin-bottom:4px;position:absolute;top:0;left:0; }
+
+  /* =========================================
+     CONTA SCREEN
+  ========================================= */
+  #conta { background:var(--bg);overflow:hidden; }
+
+  .conta-header {
+    display:flex;align-items:center;gap:10px;
+    padding:22px 16px 6px;flex-shrink:0;
+  }
+  .back-btn {
+    background:none;border:none;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    padding:4px;
+  }
+  .back-btn svg { width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round; }
+  .conta-title { font-size:20px;font-weight:700;color:#fff;flex:1; }
+  .conta-header-icons { display:flex;gap:18px;align-items:center; }
+  .conta-header-icons svg { width:24px;height:24px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;cursor:pointer; }
+
+  .conta-saldo-area { padding:10px 18px 0; }
+  .conta-saldo-label { font-size:14px;color:var(--muted);font-weight:400;margin-bottom:6px; }
+  .conta-saldo-value { font-size:38px;font-weight:700;color:#fff;letter-spacing:-.5px; }
+
+  .conta-pills { display:flex;gap:10px;padding:20px 16px 0; }
+  .conta-pill {
+    background:var(--orange-pill);border-radius:50px;padding:11px 22px;
+    font-size:14px;font-weight:600;color:var(--orange);
+    border:none;cursor:pointer;font-family:'Sora',sans-serif;
+    transition:background .2s;
+  }
+  .conta-pill:active { background:#4a1c00; }
+
+  .tx-section-header {
+    display:flex;align-items:center;justify-content:space-between;
+    padding:28px 18px 12px;
+  }
+  .tx-section-title { font-size:20px;font-weight:700;color:#fff; }
+  .tx-search-btn {
+    background:none;border:none;cursor:pointer;padding:4px;
+  }
+  .tx-search-btn svg { width:24px;height:24px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round; }
+
+  .tx-list-conta { padding:0 18px;display:flex;flex-direction:column; }
+  .tx-row {
+    display:flex;align-items:center;gap:14px;
+    padding:18px 0;border-bottom:1px solid #1E1E1E;
+    cursor:pointer;
+  }
+  .tx-row:last-child { border-bottom:none; }
+  .tx-icon-circle {
+    width:46px;height:46px;border-radius:50%;background:#2A2A2A;
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .tx-icon-circle svg { width:22px;height:22px;stroke:#ccc;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round; }
+  .tx-info-col { flex:1; }
+  .tx-name-bold { font-size:15px;font-weight:700;color:#fff;margin-bottom:4px; }
+  .tx-sub-name { font-size:13px;color:var(--muted);line-height:1.35; }
+  .tx-val-col { text-align:right;flex-shrink:0; }
+  .tx-amount-green { font-size:15px;font-weight:700;color:#00C48C; }
+  .tx-amount-white { font-size:15px;font-weight:700;color:#fff; }
+  .tx-date { font-size:13px;color:var(--muted);margin-top:3px; }
+
+  .mostrar-extrato-btn {
+    margin:24px 18px 0;width:calc(100% - 36px);
+    background:var(--orange-dim);border:none;border-radius:50px;padding:18px;
+    font-size:15px;font-weight:600;color:var(--orange);
+    font-family:'Sora',sans-serif;cursor:pointer;transition:background .2s;display:block;
+  }
+  .mostrar-extrato-btn:active { background:#6A2800; }
+
+  .conta-srv-carousel { display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:20px 16px 24px; }
+  .conta-srv-carousel::-webkit-scrollbar { display:none; }
+  .conta-srv-card {
+    width:auto;background:#222;border-radius:16px;
+    padding:12px 6px;cursor:pointer;
+    display:flex;flex-direction:column;gap:14px;transition:background .2s;
+  }
+  .conta-srv-card:active { background:#2A2A2A; }
+  .conta-srv-card svg { width:22px;height:22px;stroke:#ccc;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round; }
+  .conta-srv-card span { font-size:11px;font-weight:600;color:#ccc;line-height:1.3;overflow-wrap:normal;word-break:normal;hyphens:none; }
+
+  /* =========================================
+     EXTRATO (TRANSAÇÕES) SCREEN
+  ========================================= */
+  #extrato { background:var(--bg);overflow:hidden; }
+
+  .extrato-tabs { display:flex;gap:30px;padding:14px 18px 0;border-bottom:1px solid #262626; }
+  .extrato-tab {
+    font-size:15px;font-weight:600;color:var(--muted);
+    padding:0 0 14px;cursor:pointer;border-bottom:3px solid transparent;
+    margin-bottom:-1px;transition:color .2s;
+  }
+  .extrato-tab.active { color:#fff;border-bottom-color:var(--orange); }
+
+  .extrato-filtros { display:flex;gap:10px;padding:16px 18px 6px;overflow-x:auto;-webkit-overflow-scrolling:touch; }
+  .extrato-filtros::-webkit-scrollbar { display:none; }
+  .filtro-pill {
+    flex-shrink:0;display:flex;align-items:center;gap:6px;
+    background:transparent;border:1.5px solid #3A3A3A;border-radius:50px;
+    padding:10px 16px;font-size:14px;font-weight:500;color:#ddd;
+    font-family:'Sora',sans-serif;cursor:pointer;white-space:nowrap;
+  }
+  .filtro-pill svg { width:14px;height:14px;stroke:#ddd;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0; }
+
+  .extrato-month { font-size:20px;font-weight:700;color:#fff;padding:24px 18px 16px; }
+
+  .extrato-day-row {
+    display:flex;justify-content:space-between;align-items:center;
+    padding:14px 18px 16px;font-size:15px;color:#bbb;
+    border-bottom:1px solid #1E1E1E;
+  }
+  .extrato-day-saldo { color:#999;font-size:14px; }
+
+  .tx-list-extrato { padding:0 18px;display:flex;flex-direction:column; }
+
+  /* Android nav */
+  .android-nav {
+    flex-shrink:0;background:#000;padding:8px 0 16px;
+    display:flex;justify-content:space-around;align-items:center;
+  }
+  .android-nav button {
+    background:none;border:none;cursor:pointer;padding:6px 20px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .android-nav svg { width:22px;height:22px; }
+
+  @keyframes fadeUp {
+    from { opacity:0;transform:translateY(16px); }
+    to   { opacity:1;transform:translateY(0); }
+  }
+
+  /* Loading overlay */
+  .loading {
+    position:absolute;inset:0;background:var(--bg);z-index:50;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;
+    opacity:0;pointer-events:none;transition:opacity .2s;
+  }
+  .loading.show { opacity:1;pointer-events:all; }
+  .spinner {
+    width:44px;height:44px;border:3px solid #333;border-top-color:var(--orange);
+    border-radius:50%;animation:spin .8s linear infinite;
+  }
+  .loading p { font-size:14px;color:var(--muted);font-weight:500; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  /* Toast */
+  .toast {
+    position:fixed;bottom:100px;left:50%;
+    transform:translateX(-50%) translateY(10px);
+    background:#333;color:#fff;padding:9px 18px;border-radius:20px;
+    font-size:13px;font-weight:500;opacity:0;transition:all .3s;
+    z-index:999;pointer-events:none;white-space:nowrap;
+  }
+  .toast.show { opacity:1;transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <!-- ============ LOGIN ============ -->
+  <div class="screen show" id="login">
+
+    <!-- Top icons -->
+    <div class="login-top-actions">
+      <button class="circle-btn" onclick="showToast('Central de Segurança')">
+        <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+      </button>
+      <button class="circle-btn" onclick="showToast('Ajuda')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17" stroke-width="2.5"/></svg>
+      </button>
+    </div>
+
+    <!-- Logo -->
+    <div class="login-content-wrap">
+    <div class="logo-area">
+      <svg width="170" height="52" viewBox="0 0 170 52" fill="none">
+        <g transform="translate(2,5)">
+          <line x1="24" y1="22" x2="7"  y2="40" stroke="#FF6A00" stroke-width="3.4" stroke-linecap="round"/>
+          <line x1="24" y1="22" x2="4"  y2="28" stroke="#FF6A00" stroke-width="3.4" stroke-linecap="round"/>
+          <line x1="24" y1="22" x2="3"  y2="15" stroke="#FF6A00" stroke-width="3.4" stroke-linecap="round"/>
+          <line x1="24" y1="22" x2="8"  y2="5"  stroke="#FF6A00" stroke-width="3.4" stroke-linecap="round"/>
+          <line x1="24" y1="22" x2="17" y2="1"  stroke="#FF6A00" stroke-width="3.4" stroke-linecap="round"/>
+          <line x1="24" y1="22" x2="27" y2="0"  stroke="#FF6A00" stroke-width="3.4" stroke-linecap="round"/>
+        </g>
+        <text x="44" y="37" font-family="'Sora',sans-serif" font-weight="700" font-size="30" fill="#FF6A00" letter-spacing="-0.5">inter</text>
+      </svg>
+    </div>
+
+    <!-- Form -->
+    <div class="form-area">
+      <div class="user-card">
+        <div class="u-avatar">AS</div>
+        <div class="u-info">
+          <div class="u-name">Adson Santos</div>
+          <div class="u-cpf">***.031.355-**</div>
+        </div>
+        <button class="trocar-btn" onclick="showToast('Trocar conta')">Trocar</button>
+      </div>
+
+      <div class="inp-wrap">
+        <input class="senha-inp" id="senha" type="password" placeholder="Senha"
+               autocomplete="current-password" oninput="onPwd(this)" onkeydown="onKey(event)"/>
+        <button class="eye-btn" id="eyeBtn" onclick="toggleEye()">
+          <svg id="eyeIco" viewBox="0 0 24 24">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </button>
+      </div>
+
+      <button class="entrar-btn on" id="entrarBtn" onclick="tryLogin()">Entrar</button>
+      <button class="esqueci-btn" onclick="showToast('Recuperação de senha')">Esqueci minha senha</button>
+    </div>
+    </div><!-- end login-content-wrap -->
+
+  </div>
+
+  <!-- ============ HOME ============ -->
+  <div class="screen hide" id="home">
+
+    <!-- Top bar -->
+    <div class="h-topbar">
+      <div class="h-avatar" onclick="showToast('Perfil')">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </div>
+      <div class="h-topbar-spacer"></div>
+      <div class="h-topbar-icons">
+        <button class="h-icon-btn" onclick="showToast('Ajuda')">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17" stroke-width="2.5"/></svg>
+        </button>
+        <button class="h-icon-btn" onclick="showToast('Visibilidade')">
+          <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+        <div class="flag-br" onclick="showToast('Brasil')">🇧🇷</div>
+        <div class="flag-us" onclick="showToast('Global')">🌎</div>
+      </div>
+    </div>
+
+    <!-- Search -->
+    <div class="search-bar" onclick="showToast('Receba ajuda')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17" stroke-width="2.5"/></svg>
+      <span>Receba ajuda</span>
+    </div>
+
+    <!-- Scrollable content -->
+    <div style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:70px;">
+      <!-- Saldo -->
+      <div class="saldo-area" onclick="goConta()" style="cursor:pointer;">
+        <div class="saldo-label">Saldo</div>
+        <div class="saldo-row">
+          <div class="saldo-value" id="saldoHome"></div>
+          <div class="saldo-arrow">
+            <svg viewBox="0 0 24 24"><polyline points="9,18 15,12 9,6"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pills -->
+      <div class="pills">
+        <button class="pill" onclick="showToast('Pix')">
+          <img src="https://i.imgur.com/K4IcJtF.png" width="16" height="16" style="object-fit:contain;">
+          <span>Pix</span>
+        </button>
+        <button class="pill" onclick="showToast('Pagar')">
+          <!-- Ícone de boleto/código de barras -->
+          <svg viewBox="0 0 24 24"><rect x="2" y="4" width="2" height="16" fill="var(--orange)" stroke="none"/><rect x="5" y="4" width="1" height="16" fill="var(--orange)" stroke="none"/><rect x="7" y="4" width="2" height="16" fill="var(--orange)" stroke="none"/><rect x="11" y="4" width="1" height="16" fill="var(--orange)" stroke="none"/><rect x="13" y="4" width="3" height="16" fill="var(--orange)" stroke="none"/><rect x="17" y="4" width="1" height="16" fill="var(--orange)" stroke="none"/><rect x="19" y="4" width="2" height="16" fill="var(--orange)" stroke="none"/></svg>
+          <span>Pagar</span>
+        </button>
+        <button class="pill" onclick="showToast('Cartões')">
+          <!-- Ícone de carteira/wallet -->
+          <svg viewBox="0 0 24 24"><path d="M20 7H4a2 2 0 00-2 2v9a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/><path d="M16 3H6a2 2 0 00-2 2v2h16V5a2 2 0 00-2-2h-2z" stroke-width="1.5"/><circle cx="17" cy="13" r="1.5" fill="var(--orange)" stroke="none"/></svg>
+          <span>Cartões</span>
+        </button>
+      </div>
+
+      <!-- Services -->
+      <div class="srv-carousel" style="padding-top:14px;">
+        <div class="srv-card" onclick="showToast('Cartões')">
+          <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+          <span>Cartões</span>
+        </div>
+        <div class="srv-card" onclick="showToast('Antecipar FGTS')">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+          <span>Antecipar FGTS</span>
+        </div>
+        <div class="srv-card" onclick="showToast('Empréstimos')">
+          <svg viewBox="0 0 24 24"><path d="M21 12V7H5a2 2 0 010-4h14v4"/><path d="M3 5v14a2 2 0 002 2h16v-5"/><path d="M18 12a2 2 0 000 4h4v-4z"/></svg>
+          <span>Empréstimos</span>
+        </div>
+        <div class="srv-card" onclick="showToast('Meu Porquinho')">
+          <svg viewBox="0 0 24 24"><path d="M19 11a7.5 7.5 0 01-7.5 7.5 7.5 7.5 0 01-7.5-7.5 7.5 7.5 0 017.5-7.5"/><path d="M19 11h2l-2-2"/><line x1="9" y1="11" x2="9.01" y2="11" stroke-width="2"/><line x1="13" y1="11" x2="13.01" y2="11" stroke-width="2"/></svg>
+          <span>Meu Porquinho</span>
+        </div>
+        <div class="srv-card" onclick="showToast('Seguros')">
+          <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>Seguros</span>
+        </div>
+      </div>
+
+      <!-- Feed post -->
+      <div class="feed-card" onclick="showToast('Inter Feed')">
+        <div class="feed-header">
+          <div class="feed-logo">
+            <svg width="22" height="22" viewBox="0 0 30 30" fill="none">
+              <g transform="translate(2,3)">
+                <line x1="14" y1="12" x2="2"  y2="24" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+                <line x1="14" y1="12" x2="0"  y2="16" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+                <line x1="14" y1="12" x2="0"  y2="8"  stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+                <line x1="14" y1="12" x2="3"  y2="2"  stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+                <line x1="14" y1="12" x2="10" y2="0"  stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+                <line x1="14" y1="12" x2="16" y2="0"  stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+              </g>
+            </svg>
+          </div>
+          <div class="feed-info">
+            <div class="feed-name">Inter BR <span class="check">✔</span></div>
+            <div class="feed-handle">@interbr</div>
+          </div>
+          <div class="feed-time">7h</div>
+        </div>
+        <div class="feed-text">Você também fica pensando que deveria começar a investir? Vem com a gente descomplicar esse momento!...</div>
+        <div class="feed-actions">
+          <div class="feed-act">
+            <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+            201
+          </div>
+          <div class="feed-act">
+            <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+            25
+          </div>
+          <div class="feed-act">
+            <svg viewBox="0 0 24 24"><polyline points="17,1 21,5 17,9"/><path d="M3 11V9a4 4 0 014-4h14"/><polyline points="7,23 3,19 7,15"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>
+            7
+          </div>
+        </div>
+        <div class="feed-dots">
+          <div class="dot"></div>
+          <div class="dot off"></div>
+          <div class="dot off"></div>
+          <div class="dot off"></div>
+          <div class="dot off"></div>
+          <div class="dot off"></div>
+          <div class="dot off"></div>
+        </div>
+      </div>
+    </div><!-- end content -->
+
+    <!-- Bottom Nav -->
+    <div class="bnav" style="position:absolute;bottom:56px;left:0;right:0;">
+      <button class="bni act" onclick="showToast('Início')">
+        <div class="bni-underline"></div>
+        <svg viewBox="0 0 24 24" style="stroke:var(--orange);fill:var(--orange);"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22" style="stroke:#fff;fill:none;stroke-width:1.5;"/></svg>
+        <span>Início</span>
+      </button>
+      <button class="bni" onclick="showToast('Invest')">
+        <svg viewBox="0 0 24 24"><polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/></svg>
+        <span>Invest</span>
+      </button>
+      <button class="bni" onclick="showToast('Forum')">
+        <svg viewBox="0 0 30 30" fill="none">
+          <g transform="translate(3,3)">
+            <line x1="12" y1="12" x2="1"  y2="22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <line x1="12" y1="12" x2="0"  y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <line x1="12" y1="12" x2="0"  y2="9"  stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <line x1="12" y1="12" x2="2"  y2="2"  stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <line x1="12" y1="12" x2="9"  y2="0"  stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <line x1="12" y1="12" x2="14" y2="0"  stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </g>
+        </svg>
+        <span>Forum</span>
+      </button>
+      <button class="bni" onclick="showToast('Shop')">
+        <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+        <span>Shop</span>
+      </button>
+      <button class="bni" onclick="showToast('Todos')">
+        <svg viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        <span>Todos</span>
+      </button>
+    </div>
+
+  </div>
+
+  <!-- ============ CONTA ============ -->
+  <div class="screen hide" id="conta">
+
+    <!-- Header -->
+    <div class="conta-header">
+      <button class="back-btn" onclick="goBack('home')">
+        <svg viewBox="0 0 24 24"><polyline points="15,18 9,12 15,6"/></svg>
+      </button>
+      <span class="conta-title">Conta</span>
+      <div class="conta-header-icons">
+        <!-- eye -->
+        <svg viewBox="0 0 24 24" onclick="showToast('Ocultar saldo')"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        <!-- bar chart -->
+        <svg viewBox="0 0 24 24" onclick="showToast('Gráfico')"><line x1="6" y1="20" x2="6" y2="14"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="18" y1="20" x2="18" y2="10"/></svg>
+        <!-- pie chart -->
+        <svg viewBox="0 0 24 24" onclick="showToast('Categorias')"><path d="M21.21 15.89A10 10 0 118 2.83"/><path d="M22 12A10 10 0 0012 2v10z"/></svg>
+      </div>
+    </div>
+
+    <!-- Scrollable area -->
+    <div style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;">
+
+      <!-- Saldo -->
+      <div class="conta-saldo-area">
+        <div class="conta-saldo-label">Saldo</div>
+        <div class="conta-saldo-value" id="saldoConta"></div>
+      </div>
+
+      <!-- Pills -->
+      <div class="conta-pills">
+        <button class="conta-pill" onclick="showToast('Pagar')">Pagar</button>
+        <button class="conta-pill" onclick="showToast('Receber')">Receber</button>
+        <button class="conta-pill" onclick="showToast('Investir')">Investir</button>
+      </div>
+
+      <!-- Transações -->
+      <div class="tx-section-header">
+        <span class="tx-section-title">Últimas transações</span>
+        <button class="tx-search-btn" onclick="showToast('Buscar transação')">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
+      </div>
+
+      <div class="tx-list-conta">
+        <div class="tx-row" onclick="showToast('Pix enviado')">
+          <div class="tx-icon-circle">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5,12 12,5 19,12"/></svg>
+          </div>
+          <div class="tx-info-col">
+            <div class="tx-name-bold">Pix enviado</div>
+            <div class="tx-sub-name">Pix Marketplace</div>
+          </div>
+          <div class="tx-val-col">
+            <div class="tx-amount-white">-R$ 603,22</div>
+            <div class="tx-date">15/06</div>
+          </div>
+        </div>
+        <div class="tx-row" onclick="showToast('Pix enviado')">
+          <div class="tx-icon-circle">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5,12 12,5 19,12"/></svg>
+          </div>
+          <div class="tx-info-col">
+            <div class="tx-name-bold">Pix enviado</div>
+            <div class="tx-sub-name">Claudia do Nascimento</div>
+          </div>
+          <div class="tx-val-col">
+            <div class="tx-amount-white">-R$ 49,00</div>
+            <div class="tx-date">07/06</div>
+          </div>
+        </div>
+        <div class="tx-row" onclick="showToast('Pix enviado')">
+          <div class="tx-icon-circle">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5,12 12,5 19,12"/></svg>
+          </div>
+          <div class="tx-info-col">
+            <div class="tx-name-bold">Pix enviado</div>
+            <div class="tx-sub-name">Franciely Coutinho Tomaz dos Santos</div>
+          </div>
+          <div class="tx-val-col">
+            <div class="tx-amount-white">-R$ 89,00</div>
+            <div class="tx-date">06/06</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mostrar extrato -->
+      <button class="mostrar-extrato-btn" onclick="goExtrato()">Mostrar extrato</button>
+
+      <!-- Service cards carousel -->
+      <div class="conta-srv-carousel">
+        <div class="conta-srv-card" onclick="showToast('Categorias')">
+          <svg viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 118 2.83"/><path d="M22 12A10 10 0 0012 2v10z"/></svg>
+          <span>Categorias</span>
+        </div>
+        <div class="conta-srv-card" onclick="showToast('Bússola')">
+          <svg viewBox="0 0 24 24"><line x1="6" y1="20" x2="6" y2="14"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="18" y1="20" x2="18" y2="10"/></svg>
+          <span>Bússola</span>
+        </div>
+        <div class="conta-srv-card" onclick="showToast('Antecipar FGTS')">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+          <span>Antecipar FGTS</span>
+        </div>
+        <div class="conta-srv-card" onclick="showToast('Portabilidade')">
+          <svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="9" y1="7" x2="15" y2="7"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="12" y2="15"/></svg>
+          <span>Portabilidade de crédito</span>
+        </div>
+      </div>
+
+    </div><!-- end scroll -->
+
+  </div>
+
+  <!-- ===== EXTRATO (TRANSAÇÕES) SCREEN ===== -->
+  <div class="screen hide" id="extrato">
+
+    <!-- Header -->
+    <div class="conta-header">
+      <button class="back-btn" onclick="goBack('conta')">
+        <svg viewBox="0 0 24 24"><polyline points="15,18 9,12 15,6"/></svg>
+      </button>
+      <span class="conta-title">Transações</span>
+      <div class="conta-header-icons">
+        <svg viewBox="0 0 24 24" onclick="showToast('Ocultar saldo')"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        <svg viewBox="0 0 24 24" onclick="showToast('Baixar extrato')"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <svg viewBox="0 0 24 24" onclick="showToast('Mais opções')"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="extrato-tabs">
+      <div class="extrato-tab active" onclick="showToast('Extrato')">Extrato</div>
+      <div class="extrato-tab" onclick="showToast('Agendamentos')">Agendamentos</div>
+    </div>
+
+    <!-- Scrollable area -->
+    <div style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;">
+
+      <!-- Search -->
+      <div class="search-bar" onclick="showToast('Pesquisar transação')">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span>Pesquisar</span>
+      </div>
+
+      <!-- Filtros -->
+      <div class="extrato-filtros">
+        <button class="filtro-pill" onclick="showToast('Período')">Período <svg viewBox="0 0 24 24"><polyline points="6,9 12,15 18,9"/></svg></button>
+        <button class="filtro-pill" onclick="showToast('Categorias')">Categorias <svg viewBox="0 0 24 24"><polyline points="6,9 12,15 18,9"/></svg></button>
+        <button class="filtro-pill" onclick="showToast('Tipos de transação')">Tipos de transação <svg viewBox="0 0 24 24"><polyline points="6,9 12,15 18,9"/></svg></button>
+      </div>
+
+      <!-- Mês -->
+      <div class="extrato-month">Junho</div>
+
+      <!-- Dia 15/06 -->
+      <div class="extrato-day-row">
+        <span>Seg, 15/06/2026</span>
+        <span class="extrato-day-saldo" id="saldoExtratoHoje">Saldo R$ 4.824,46</span>
+      </div>
+      <div class="tx-list-extrato">
+        <div class="tx-row" onclick="showToast('Pix enviado')">
+          <div class="tx-icon-circle">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5,12 12,5 19,12"/></svg>
+          </div>
+          <div class="tx-info-col">
+            <div class="tx-name-bold">Pix enviado</div>
+            <div class="tx-sub-name">Pix Marketplace</div>
+          </div>
+          <div class="tx-val-col">
+            <div class="tx-amount-white">-R$ 603,22</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dia 07/06 -->
+      <div class="extrato-day-row">
+        <span>Dom, 07/06/2026</span>
+        <span class="extrato-day-saldo">Saldo R$ 5.427,68</span>
+      </div>
+      <div class="tx-list-extrato">
+        <div class="tx-row" onclick="showToast('Pix enviado')">
+          <div class="tx-icon-circle">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5,12 12,5 19,12"/></svg>
+          </div>
+          <div class="tx-info-col">
+            <div class="tx-name-bold">Pix enviado</div>
+            <div class="tx-sub-name">Claudia do Nascimento</div>
+          </div>
+          <div class="tx-val-col">
+            <div class="tx-amount-white">-R$ 49,00</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dia 06/06 -->
+      <div class="extrato-day-row">
+        <span>Sáb, 06/06/2026</span>
+        <span class="extrato-day-saldo">Saldo R$ 5.476,68</span>
+      </div>
+      <div class="tx-list-extrato">
+        <div class="tx-row" onclick="showToast('Pix enviado')">
+          <div class="tx-icon-circle">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5,12 12,5 19,12"/></svg>
+          </div>
+          <div class="tx-info-col">
+            <div class="tx-name-bold">Pix enviado</div>
+            <div class="tx-sub-name">Franciely Coutinho Tomaz dos Santos</div>
+          </div>
+          <div class="tx-val-col">
+            <div class="tx-amount-white">-R$ 89,00</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dia 05/06 -->
+      <div class="extrato-day-row">
+        <span>Sex, 05/06/2026</span>
+        <span class="extrato-day-saldo">Saldo R$ 5.565,68</span>
+      </div>
+      <div class="tx-list-extrato">
+        <div class="tx-row" onclick="showToast('Pix enviado')">
+          <div class="tx-icon-circle">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5,12 12,5 19,12"/></svg>
+          </div>
+          <div class="tx-info-col">
+            <div class="tx-name-bold">Pix enviado</div>
+            <div class="tx-sub-name">Franciely Coutinho Tomaz dos Santos</div>
+          </div>
+          <div class="tx-val-col">
+            <div class="tx-amount-white">-R$ 1.000,00</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mês -->
+      <div class="extrato-month">Maio</div>
+
+      <!-- Dia 21/05 -->
+      <div class="extrato-day-row">
+        <span>Qui, 21/05/2026</span>
+        <span class="extrato-day-saldo">Saldo R$ 6.565,68</span>
+      </div>
+      <div class="tx-list-extrato">
+        <div class="tx-row" onclick="showToast('Pix recebido')">
+          <div class="tx-icon-circle">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19,12 12,19 5,12"/></svg>
+          </div>
+          <div class="tx-info-col">
+            <div class="tx-name-bold">Pix recebido</div>
+            <div class="tx-sub-name">Adson Porto dos Santos</div>
+          </div>
+          <div class="tx-val-col">
+            <div class="tx-amount-green">R$ 300,00</div>
+          </div>
+        </div>
+        <div class="tx-row" onclick="showToast('Pix recebido')">
+          <div class="tx-icon-circle">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19,12 12,19 5,12"/></svg>
+          </div>
+          <div class="tx-info-col">
+            <div class="tx-name-bold">Pix recebido</div>
+            <div class="tx-sub-name">Adson Porto dos Santos</div>
+          </div>
+          <div class="tx-val-col">
+            <div class="tx-amount-green">R$ 160,94</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dia 15/05 -->
+      <div class="extrato-day-row">
+        <span>Sex, 15/05/2026</span>
+        <span class="extrato-day-saldo">Saldo R$ 6.104,74</span>
+      </div>
+      <div class="tx-list-extrato">
+        <div class="tx-row" onclick="showToast('Pix enviado')">
+          <div class="tx-icon-circle">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5,12 12,5 19,12"/></svg>
+          </div>
+          <div class="tx-info-col">
+            <div class="tx-name-bold">Pix enviado</div>
+            <div class="tx-sub-name">Lucas Santos Lima</div>
+          </div>
+          <div class="tx-val-col">
+            <div class="tx-amount-white">-R$ 750,00</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dia 10/05 -->
+      <div class="extrato-day-row">
+        <span>Dom, 10/05/2026</span>
+        <span class="extrato-day-saldo">Saldo R$ 6.854,74</span>
+      </div>
+      <div class="tx-list-extrato">
+        <div class="tx-row" onclick="showToast('Pix enviado')">
+          <div class="tx-icon-circle">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5,12 12,5 19,12"/></svg>
+          </div>
+          <div class="tx-info-col">
+            <div class="tx-name-bold">Pix enviado</div>
+            <div class="tx-sub-name">Franciely Coutinho Tomaz dos Santos</div>
+          </div>
+          <div class="tx-val-col">
+            <div class="tx-amount-white">-R$ 1.100,00</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dia 05/05 -->
+      <div class="extrato-day-row" style="border-bottom:none;">
+        <span>Ter, 05/05/2026</span>
+        <span class="extrato-day-saldo">Saldo R$ 7.954,74</span>
+      </div>
+      <div class="tx-list-extrato">
+        <div class="tx-row" onclick="showToast('Pix enviado')">
+          <div class="tx-icon-circle">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5,12 12,5 19,12"/></svg>
+          </div>
+          <div class="tx-info-col">
+            <div class="tx-name-bold">Pix enviado</div>
+            <div class="tx-sub-name">Leticia Rocha Pereira</div>
+          </div>
+          <div class="tx-val-col">
+            <div class="tx-amount-white">-R$ 30,00</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mês -->
+      <div class="extrato-month">Abril</div>
+
+      <!-- Dia 30/04 -->
+      <div class="extrato-day-row" style="border-bottom:none;">
+        <span>Qui, 30/04/2026</span>
+        <span class="extrato-day-saldo">Saldo R$ 7.984,74</span>
+      </div>
+      <div class="tx-list-extrato">
+        <div class="tx-row" onclick="showToast('Pix recebido')">
+          <div class="tx-icon-circle">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19,12 12,19 5,12"/></svg>
+          </div>
+          <div class="tx-info-col">
+            <div class="tx-name-bold">Pix recebido</div>
+            <div class="tx-sub-name">Adson Porto dos Santos</div>
+          </div>
+          <div class="tx-val-col">
+            <div class="tx-amount-green">R$ 7.984,74</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="height:80px;"></div>
+
+    </div><!-- end scroll -->
+
+  </div>
+
+  <!-- Loading overlay -->
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <p>Entrando na sua conta...</p>
+  </div>
+
+</div>
+
+<div class="toast" id="toastEl"></div>
+
+<script>
+  const CORRECT_PWD = '14122020';
+
+  // ===== SALDO (fonte única de verdade) =====
+  // Para mudar o saldo, altere SOMENTE esta linha:
+  let saldo = 4831.46;
+
+  function formatarSaldo(valor) {
+    return 'R$ ' + valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function atualizarSaldoNaTela() {
+    const texto = formatarSaldo(saldo);
+    document.getElementById('saldoHome').textContent = texto;
+    document.getElementById('saldoConta').textContent = texto;
+    document.getElementById('saldoExtratoHoje').textContent = 'Saldo ' + texto;
+  }
+  atualizarSaldoNaTela();
+
+  // Clock
+  function updateClock() {
+    const n = new Date();
+    const t = String(n.getHours()).padStart(2,'0') + ':' + String(n.getMinutes()).padStart(2,'0');
+    document.getElementById('clk1').textContent = t;
+    document.getElementById('clk2').textContent = t;
+  }
+  updateClock();
+  setInterval(updateClock, 15000);
+
+  // Eye toggle
+  let eyeOpen = false;
+  function toggleEye() {
+    eyeOpen = !eyeOpen;
+    document.getElementById('senha').type = eyeOpen ? 'text' : 'password';
+    document.getElementById('eyeIco').innerHTML = eyeOpen
+      ? `<path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>`
+      : `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>`;
+  }
+
+  function onPwd(el) {
+    // button stays orange always (as shown in print)
+  }
+  function onKey(e) { if (e.key === 'Enter') tryLogin(); }
+
+  function tryLogin() {
+    const v = document.getElementById('senha').value;
+    if (!v) return;
+
+    const loading = document.getElementById('loading');
+    loading.classList.add('show');
+
+    setTimeout(() => {
+      loading.classList.remove('show');
+      if (v === CORRECT_PWD) {
+        goHome();
+      } else {
+        showToast('Senha incorreta. Tente novamente.');
+        document.getElementById('senha').value = '';
+        document.getElementById('entrarBtn').classList.remove('on');
+      }
+    }, 1400);
+  }
+
+  function goHome() {
+    document.getElementById('login').classList.remove('show');
+    document.getElementById('login').classList.add('hide');
+    document.getElementById('home').classList.remove('hide');
+    document.getElementById('home').classList.add('show');
+  }
+
+  function goConta() {
+    document.getElementById('home').classList.remove('show');
+    document.getElementById('home').classList.add('hide');
+    document.getElementById('conta').classList.remove('hide');
+    document.getElementById('conta').classList.add('show');
+  }
+
+  function goExtrato() {
+    document.getElementById('conta').classList.remove('show');
+    document.getElementById('conta').classList.add('hide');
+    document.getElementById('extrato').classList.remove('hide');
+    document.getElementById('extrato').classList.add('show');
+  }
+
+  function goBack(to) {
+    document.querySelectorAll('.screen').forEach(s => { s.classList.remove('show'); s.classList.add('hide'); });
+    document.getElementById(to).classList.remove('hide');
+    document.getElementById(to).classList.add('show');
+  }
+
+  let toastT;
+  function showToast(msg) {
+    if (!msg) return;
+    const el = document.getElementById('toastEl');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastT);
+    toastT = setTimeout(() => el.classList.remove('show'), 2000);
+  }
+</script>
+</body>
+</html>
